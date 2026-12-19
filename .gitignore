@@ -5,3 +5,4 @@ node_modules/
 dist/
 .env
 .github
+data/chennai_housing.csv
