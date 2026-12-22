@@ -6,3 +6,4 @@ dist/
 .env
 .github
 data/chennai_housing.csv
+data/processed/

@@ -63,10 +63,25 @@ def clean_houses():
     clean = clean.astype({"bedrooms": int, "bathrooms": int})
     return clean.sort_values("sale_date").reset_index(drop=True)
 
-
 if __name__ == "__main__":
     houses = clean_houses()
+
+    # clean_houses() already sorted the rows from oldest to newest.
+    split_position = int(len(houses) * 0.80)
+    cutoff_date = houses.loc[split_position, "sale_date"]
+
+    train = houses.loc[houses["sale_date"] < cutoff_date]
+    test = houses.loc[houses["sale_date"] >= cutoff_date]
+
+    # Confirm that every row is accounted for and the dates do not overlap.
+    assert len(train) + len(test) == len(houses)
+    assert train["sale_date"].max() < test["sale_date"].min()
+
+    OUTPUT_DIR.mkdir(exist_ok=True)
+    train.to_csv(OUTPUT_DIR / "train.csv", index=False)
+    test.to_csv(OUTPUT_DIR / "test.csv", index=False)
+
     print("Clean house records:", len(houses))
-    print("Locations:", sorted(houses["location"].unique()))
-    print("Parking values:", sorted(houses["parking"].unique()))
-    print(houses.head(3).to_string(index=False))
+    print(f"Training: {len(train)} sales, ending {train['sale_date'].max().date()}")
+    print(f"Testing:  {len(test)} sales, starting {test['sale_date'].min().date()}")
+    print("Files saved to:", OUTPUT_DIR)
