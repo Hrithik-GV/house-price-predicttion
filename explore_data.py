@@ -30,3 +30,43 @@ plt.close(fig)
 
 print(f"Training sales plotted: {len(houses):,}")
 print(f"Median sale price: ₹{houses['price_lakh'].median():.1f} lakh")
+
+# Graph 2: Calculate one median sale price for each neighbourhood.
+by_location = (
+    houses.groupby("location")["price_lakh"]
+    .median()
+    .sort_values()
+)
+
+fig, ax = plt.subplots(figsize=(8, 4.5))
+ax.barh(by_location.index, by_location.values, color="#385b87")
+ax.set(
+    title="Median house sale price by Chennai neighbourhood",
+    xlabel="Median sale price (₹ lakh)",
+    ylabel="Neighbourhood",
+)
+fig.tight_layout()
+fig.savefig(CHART_DIR / "price_by_location.png", dpi=150)
+plt.close(fig)
+
+# Graph 3: Each point represents one house sale.
+fig, ax = plt.subplots(figsize=(8, 4.5))
+ax.scatter(
+    houses["area_sqft"],
+    houses["price_lakh"],
+    s=15,
+    alpha=0.35,
+    color="#28786c",
+)
+ax.set(
+    title="Floor area and house sale price",
+    xlabel="Interior floor area (square feet)",
+    ylabel="Sale price (₹ lakh)",
+)
+fig.tight_layout()
+fig.savefig(CHART_DIR / "area_vs_price.png", dpi=150)
+plt.close(fig)
+
+print("\nMedian sale price by neighbourhood (₹ lakh):")
+print(by_location.round(1).to_string())
+print(f"\nCharts saved in: {CHART_DIR}")
