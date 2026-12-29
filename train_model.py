@@ -171,3 +171,63 @@ MODEL_DIR.mkdir(exist_ok=True)
 joblib.dump(best_model, MODEL_DIR / "house_price_model.pkl")
 
 print("\nModel saved successfully!")
+
+REPORT_DIR = PROJECT_DIR / "reports"
+CHART_DIR = REPORT_DIR / "charts"
+
+CHART_DIR.mkdir(parents=True, exist_ok=True)
+
+# Save model performance for the future React dashboard.
+metrics = {
+    "best_model": best_model_name,
+    "validation_results": results_df.to_dict(orient="records"),
+    "test_results": {
+        "MAE": float(test_mae),
+        "RMSE": float(test_rmse),
+        "R2": float(test_r2)
+    }
+}
+
+with open(REPORT_DIR / "model_metrics.json", "w") as file:
+    json.dump(metrics, file, indent=4)
+
+# Graph 1: Compare model errors.
+plt.figure(figsize=(9, 5))
+
+plt.bar(
+    results_df["Model"],
+    results_df["MAE"] / 100000,
+    color=["#16a34a", "#2563eb", "#d97706"]
+)
+
+plt.title("Machine Learning Model Comparison")
+plt.ylabel("Validation MAE (Lakh INR)")
+plt.tight_layout()
+plt.savefig(CHART_DIR / "model_comparison.png", dpi=150)
+plt.close()
+
+# Graph 2: Actual prices vs predicted prices.
+actual = y_test / 100000
+predicted = test_predictions / 100000
+
+plt.figure(figsize=(7, 6))
+plt.scatter(actual, predicted, alpha=0.5)
+
+minimum = min(actual.min(), predicted.min())
+maximum = max(actual.max(), predicted.max())
+
+plt.plot(
+    [minimum, maximum],
+    [minimum, maximum],
+    color="red",
+    linestyle="--"
+)
+
+plt.xlabel("Actual Price (Lakh INR)")
+plt.ylabel("Predicted Price (Lakh INR)")
+plt.title("Actual vs Predicted House Prices")
+plt.tight_layout()
+plt.savefig(CHART_DIR / "actual_vs_predicted.png", dpi=150)
+plt.close()
+
+print("\nModel performance reports saved successfully.")
