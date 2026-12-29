@@ -10,8 +10,8 @@ A machine learning project that uses historical house sales in Chennai, India, t
 | 2     | Load and inspect the Chennai housing dataset        | Complete |
 | 3     | Clean the house records and split them by sale date | Complete |
 | 4     | Explore prices with three graphs                    | Complete |
-| 5     | Train and compare regression models                 | Next     |
-| 6     | Build the FastAPI prediction endpoint               | Planned  |
+| 5     | Train and compare regression models                 | complete |
+| 6     | Build the FastAPI prediction endpoint               | next     |
 | 7     | Build the React form and results page               | Planned  |
 | 8     | Test and deploy the application                     | Planned  |
 
@@ -90,7 +90,18 @@ Each dot represents one house sale. The vertical spread shows how much prices va
 
 ## Next milestone
 
-Train Linear Regression, Random Forest, and Gradient Boosting models using Scikit-learn. Select the model with the lowest validation mean absolute error (MAE), then evaluate it on the reserved test sales. MAE measures how far predictions differ from recorded prices on average, in rupees.
+## Model training and evaluation
+
+The model estimates a historical Chennai house sale price in rupees using six inputs:
+location, floor area, bedrooms, bathrooms, property age, and parking availability.
+
+### Run the training script
+
+From the project root, with the Python environment active and the processed CSVs
+from Phase 3 available, run:
+
+```bat
+python train_model.py
 
 ## Technologies
 
