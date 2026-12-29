@@ -7,3 +7,4 @@ dist/
 .github
 data/chennai_housing.csv
 data/processed/
+models/

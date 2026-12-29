@@ -138,3 +138,36 @@ results_df = results_df.sort_values("MAE")
 
 print("\nModel Performance Comparison:")
 print(results_df.round(3).to_string(index=False))
+
+best_model_name = results_df.iloc[0]["Model"]
+best_model = trained_models[best_model_name]
+
+print("\nBest Model:", best_model_name)
+
+# Retrain the selected model using all training records.
+best_model.fit(train[features], train[target])
+
+# Load the reserved test dataset.
+test = pd.read_csv(DATA_DIR / "test.csv")
+
+X_test = test[features]
+y_test = test[target]
+
+test_predictions = best_model.predict(X_test)
+
+test_mae = mean_absolute_error(y_test, test_predictions)
+test_rmse = np.sqrt(mean_squared_error(y_test, test_predictions))
+test_r2 = r2_score(y_test, test_predictions)
+
+print("\nFinal Test Performance:")
+print(f"MAE: Rs. {test_mae:,.2f}")
+print(f"RMSE: Rs. {test_rmse:,.2f}")
+print(f"R2 Score: {test_r2:.4f}")
+
+# Create a folder to store the trained model.
+MODEL_DIR = PROJECT_DIR / "models"
+MODEL_DIR.mkdir(exist_ok=True)
+
+joblib.dump(best_model, MODEL_DIR / "house_price_model.pkl")
+
+print("\nModel saved successfully!")
