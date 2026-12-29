@@ -86,3 +86,55 @@ encoded_data = preprocessor.fit_transform(X_train)
 
 print("\nOriginal features:", X_train.shape[1])
 print("Encoded features:", encoded_data.shape[1])
+
+models = {
+    "Linear Regression": LinearRegression(),
+
+    "Random Forest": RandomForestRegressor(
+        n_estimators=100,
+        random_state=42,
+        n_jobs=-1
+    ),
+
+    "Gradient Boosting": GradientBoostingRegressor(
+        n_estimators=100,
+        learning_rate=0.1,
+        random_state=42
+    )
+}
+
+results = []
+trained_models = {}
+
+for name, model in models.items():
+
+    pipeline = Pipeline([
+        ("preprocessor", clone(preprocessor)),
+        ("model", model)
+    ])
+
+    # Train the model
+    pipeline.fit(X_train, y_train)
+
+    # Predict validation house prices
+    predictions = pipeline.predict(X_val)
+
+    # Evaluate performance
+    mae = mean_absolute_error(y_val, predictions)
+    rmse = np.sqrt(mean_squared_error(y_val, predictions))
+    r2 = r2_score(y_val, predictions)
+
+    results.append({
+        "Model": name,
+        "MAE": mae,
+        "RMSE": rmse,
+        "R2": r2
+    })
+
+    trained_models[name] = pipeline
+
+results_df = pd.DataFrame(results)
+results_df = results_df.sort_values("MAE")
+
+print("\nModel Performance Comparison:")
+print(results_df.round(3).to_string(index=False))
