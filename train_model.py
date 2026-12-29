@@ -54,3 +54,35 @@ print("Training samples:", len(X_train))
 print("Validation samples:", len(X_val))
 print("\nInput features:")
 print(X_train.head())
+
+categorical_features = [
+    "location",
+    "parking"
+]
+
+numerical_features = [
+    "area_sqft",
+    "bedrooms",
+    "bathrooms",
+    "property_age"
+]
+
+preprocessor = ColumnTransformer(
+    transformers=[
+        (
+            "categorical",
+            OneHotEncoder(handle_unknown="ignore"),
+            categorical_features
+        ),
+        (
+            "numerical",
+            "passthrough",
+            numerical_features
+        )
+    ]
+)
+
+encoded_data = preprocessor.fit_transform(X_train)
+
+print("\nOriginal features:", X_train.shape[1])
+print("Encoded features:", encoded_data.shape[1])
