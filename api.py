@@ -1,3 +1,7 @@
+from typing import Literal
+
+import pandas as pd
+from pydantic import BaseModel, Field
 from pathlib import Path
 
 import joblib
@@ -23,3 +27,29 @@ app = FastAPI(
 @app.get("/health")
 def health():
     return {"status": "ok", "model_loaded": True}
+
+
+class HouseDetails(BaseModel):
+    location: Literal[
+        "Adyar", "Anna Nagar", "Chrompet", "Karapakkam",
+        "KK Nagar", "T Nagar", "Velachery"
+    ]
+    area_sqft: float = Field(gt=0, allow_inf_nan=False)
+    bedrooms: int = Field(gt=0)
+    bathrooms: int = Field(gt=0)
+    property_age: int = Field(ge=0)
+    parking: Literal["Yes", "No"]
+
+
+@app.post("/predict")
+def predict_price(house: HouseDetails):
+    # One house becomes one row with the same column names used in Phase 5.
+    row = pd.DataFrame([house.model_dump()])
+
+    # The saved pipeline handles location and parking encoding automatically.
+    price_inr = float(model.predict(row)[0])
+
+    return {
+        "predicted_price_inr": round(price_inr, 2),
+        "predicted_price_lakh": round(price_inr / 100_000, 2),
+    }
