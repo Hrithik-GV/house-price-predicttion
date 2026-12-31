@@ -1,5 +1,6 @@
 import { useState } from "react";
 import "./App.css";
+import ModelReport from "./ModelReport";
 
 const locations = [
   "Adyar", "Anna Nagar", "Chrompet", "Karapakkam",
@@ -67,6 +68,7 @@ export default function App() {
   }
 
   return (
+    
     <main>
       <h1>Chennai house price predictor</h1>
       <p>Enter the property details to estimate its sale price using historical Chennai sales.</p>
@@ -121,6 +123,7 @@ export default function App() {
           </section>
         )}
       </div>
+      <ModelReport />
     </main>
   );
 }
