@@ -1,3 +1,4 @@
+from fastapi.staticfiles import StaticFiles
 from typing import Literal
 
 import pandas as pd
@@ -53,3 +54,9 @@ def predict_price(house: HouseDetails):
         "predicted_price_inr": round(price_inr, 2),
         "predicted_price_lakh": round(price_inr / 100_000, 2),
     }
+
+app.mount(
+    "/reports",
+    StaticFiles(directory=PROJECT_DIR / "reports"),
+    name="reports",
+)
